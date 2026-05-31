@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
-import crypto from 'crypto';
+import { v2 as cloudinary } from 'cloudinary';
+
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,33 +20,27 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Create unique filename
-    const uniqueId = crypto.randomUUID();
-    const originalName = file.name;
-    const extension = originalName.split('.').pop() || 'png';
-    const fileName = `${uniqueId}.${extension}`;
+    // Upload to Cloudinary using a Promise-wrapped stream
+    const uploadResult = await new Promise((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        {
+          folder: 'rentify_villas',
+          resource_type: 'auto',
+        },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        }
+      );
+      uploadStream.end(buffer);
+    }) as any;
 
-    // Ensure uploads directory exists
-    const uploadsDir = join(process.cwd(), 'public', 'uploads');
-    try {
-      await mkdir(uploadsDir, { recursive: true });
-    } catch (e) {
-      // Ignore if exists
-    }
-
-    // Save to public/uploads
-    const path = join(uploadsDir, fileName);
-    await writeFile(path, buffer);
-
-    // Return the public URL
-    const publicUrl = `/uploads/${fileName}`;
-
-    return NextResponse.json({ 
-      success: true, 
-      url: publicUrl 
+    return NextResponse.json({
+      success: true,
+      url: uploadResult.secure_url
     });
   } catch (error: any) {
-    console.error('Error uploading file:', error);
+    console.error('Error uploading to Cloudinary:', error);
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
   }
 }

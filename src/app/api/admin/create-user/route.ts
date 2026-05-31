@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { authenticateRequest, hashPassword } from '@/lib/auth';
+import crypto from 'crypto';
 
 export async function POST(req: NextRequest) {
   try {
@@ -42,8 +43,13 @@ export async function POST(req: NextRequest) {
     const passwordHash = await hashPassword(password);
 
     await db.transaction(async (trx) => {
-      const [newUser] = await trx('users').insert({ email, password_hash: passwordHash }).returning('id');
-      const newUserId = newUser.id ?? newUser;
+      const newUserId = crypto.randomUUID();
+
+      await trx('users').insert({
+        id: newUserId,
+        email,
+        password_hash: passwordHash
+      });
 
       await trx('profiles').insert({
         id: newUserId,

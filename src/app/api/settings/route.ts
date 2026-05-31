@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (auth.role !== 'admin' && auth.role !== 'owner') {
+    if (auth.role !== 'admin' && auth.role !== 'owner' && auth.role !== 'pending_owner') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
 
     if (existing) {
       await db('settings')
-        .where({ id: existing.id })
+        .where({ key, tenant_id: auth.tenantId })
         .update({ value, updated_at: new Date() });
     } else {
       await db('settings').insert({

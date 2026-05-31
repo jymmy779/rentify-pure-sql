@@ -132,9 +132,9 @@ const CreateBookingPageContent = () => {
       const res = await authFetch(`/api/bookings?villa_id=${villaId}`);
       if (res.ok) {
         const { bookings } = await res.json();
-        const conflict = bookings.find((b: any) => 
-          b.status !== 'cancelled' && 
-          b.check_in < booking.checkOut && 
+        const conflict = bookings.find((b: any) =>
+          b.status !== 'cancelled' &&
+          b.check_in < booking.checkOut &&
           b.check_out > booking.checkIn
         );
 
@@ -156,7 +156,7 @@ const CreateBookingPageContent = () => {
     }
     try {
       setSaving(true);
-      
+
       let finalNotes = booking.notes;
       if (isManualTotal && priceChangeReason.trim()) {
         const reasonTag = `[Lý do chỉnh giá: ${priceChangeReason.trim()}]`;
@@ -169,8 +169,8 @@ const CreateBookingPageContent = () => {
           villa_id: villaId,
           customer_name: booking.customerName,
           customer_phone: booking.customerPhone,
-          check_in: booking.checkIn,
-          check_out: booking.checkOut,
+          check_in: `${booking.checkIn} 14:00:00`,
+          check_out: `${booking.checkOut} 12:00:00`,
           adults: booking.adults,
           children: booking.children,
           total_amount: booking.totalAmount,
@@ -462,8 +462,8 @@ const CreateBookingPageContent = () => {
                 <div className="flex items-center justify-between ml-1">
                   <label className="text-xs font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
                     Tổng cộng (VNĐ)
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={() => setIsManualTotal(!isManualTotal)}
                       className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${isManualTotal ? 'text-orange-500 font-bold' : 'text-slate-400 dark:text-slate-500'}`}
                       title={isManualTotal ? "Đang khóa giá thủ công (Zalo Flow). Click để mở khóa và tự động tính lại." : "Click để khóa giá thủ công."}
@@ -472,8 +472,8 @@ const CreateBookingPageContent = () => {
                     </button>
                   </label>
                   {isManualTotal && (
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={() => {
                         setIsManualTotal(false);
                         setPriceChangeReason('');
@@ -501,9 +501,9 @@ const CreateBookingPageContent = () => {
                 {isManualTotal && (
                   <div className="mt-2 space-y-1 animate-in slide-in-from-top-1 duration-200">
                     <span className="text-[10px] font-bold text-orange-500 dark:text-orange-400 ml-1">Lý do chỉnh giá (nhắn Zalo, bớt gần ngày...):</span>
-                    <input 
-                      type="text" 
-                      placeholder="Nhập lý do thay đổi..." 
+                    <input
+                      type="text"
+                      placeholder="Nhập lý do thay đổi..."
                       className="w-full bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800 rounded-lg p-2 text-xs font-semibold text-orange-750 dark:text-orange-300 outline-none placeholder-orange-350 dark:placeholder-orange-600 focus:border-orange-400 dark:focus:border-orange-500"
                       value={priceChangeReason}
                       onChange={e => setPriceChangeReason(e.target.value)}
@@ -511,7 +511,7 @@ const CreateBookingPageContent = () => {
                   </div>
                 )}
               </div>
-              
+
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-orange-400 dark:text-orange-400 ml-1">Tiền cọc (VNĐ)</label>
                 <input

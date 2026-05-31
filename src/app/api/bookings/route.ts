@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { authenticateRequest } from '@/lib/auth';
+import crypto from 'crypto';
 
 export async function GET(req: NextRequest) {
   try {
@@ -21,12 +22,24 @@ export async function GET(req: NextRequest) {
     if (villaId) {
       query = query.where({ villa_id: villaId });
     }
-    
+
     if (status) {
       query = query.where({ status });
     }
 
-    const bookings = await query;
+    let bookings = await query;
+
+    // Parse decimal fields and JSON
+    bookings = bookings.map(booking => {
+      const b = { ...booking };
+      if (b.total_amount != null) b.total_amount = Number(b.total_amount);
+      if (b.deposit_amount != null) b.deposit_amount = Number(b.deposit_amount);
+      if (typeof b.additional_services === 'string') {
+        b.additional_services = JSON.parse(b.additional_services);
+      }
+      return b;
+    });
+
     return NextResponse.json({ bookings });
   } catch (error: any) {
     console.error('Error fetching bookings:', error);
@@ -59,13 +72,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid villa_id' }, { status: 400 });
     }
 
+    const bookingId = crypto.randomUUID();
+    newBooking.id = bookingId;
+
     // Insert
-    const [id] = await db('bookings').insert(newBooking).returning('id');
+    await db('bookings').insert(newBooking);
 
-    const created = await db('bookings').where({ id: id || newBooking.id }).first();
+    const created = await db('bookings').where({ id: bookingId }).first();
 
-    if (typeof created.additional_services === 'string') {
-      created.additional_services = JSON.parse(created.additional_services);
+    if (created) {
+      if (created.total_amount != null) created.total_amount = Number(created.total_amount);
+      if (created.deposit_amount != null) created.deposit_amount = Number(created.deposit_amount);
+      if (typeof created.additional_services === 'string') {
+        created.additional_services = JSON.parse(created.additional_services);
+      }
     }
 
     return NextResponse.json({ booking: created }, { status: 201 });

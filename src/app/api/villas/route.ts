@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { authenticateRequest } from '@/lib/auth';
+import crypto from 'crypto';
 
 export async function GET(req: NextRequest) {
   try {
@@ -8,7 +9,7 @@ export async function GET(req: NextRequest) {
     // If not authenticated, still allow GET for public villas (if needed), 
     // but in this dashboard they might only see their own tenant's villas.
     // Wait, the page.tsx in /villas requires authentication. Let's filter by tenant if logged in.
-    
+
     // We'll extract query params
     const { searchParams } = new URL(req.url);
     const tenantId = searchParams.get('tenant_id');
@@ -21,7 +22,28 @@ export async function GET(req: NextRequest) {
       query = query.where({ tenant_id: auth.tenantId });
     }
 
-    const villas = await query;
+    let villas = await query;
+
+    // Parse numeric fields and JSON
+    villas = villas.map(villa => {
+      const v = { ...villa };
+      if (v.price != null) v.price = Number(v.price);
+      if (typeof v.images === 'string') v.images = JSON.parse(v.images);
+      if (typeof v.amenities === 'string') v.amenities = JSON.parse(v.amenities);
+      if (typeof v.villa_details === 'string') v.villa_details = JSON.parse(v.villa_details);
+      if (typeof v.capacity === 'string') v.capacity = JSON.parse(v.capacity);
+      if (typeof v.monthly_prices === 'string') {
+        v.monthly_prices = JSON.parse(v.monthly_prices).map((p: any) => ({
+          ...p,
+          weekday_price: Number(p.weekday_price),
+          friday_price: p.friday_price != null ? Number(p.friday_price) : null,
+          weekend_price: Number(p.weekend_price),
+          sunday_price: p.sunday_price != null ? Number(p.sunday_price) : null,
+        }));
+      }
+      return v;
+    });
+
     return NextResponse.json({ villas });
   } catch (error: any) {
     console.error('Error fetching villas:', error);
@@ -37,7 +59,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Only admin or owner can create villas
-    if (auth.role !== 'admin' && auth.role !== 'owner') {
+    if (auth.role !== 'admin' && auth.role !== 'owner' && auth.role !== 'pending_owner') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -62,16 +84,36 @@ export async function POST(req: NextRequest) {
     if (body.villa_details && Array.isArray(body.villa_details)) {
       newVilla.villa_details = JSON.stringify(body.villa_details);
     }
+    if (body.monthly_prices != null) {
+      newVilla.monthly_prices = JSON.stringify(body.monthly_prices);
+    }
+    if (body.capacity != null && typeof body.capacity === 'object') {
+      newVilla.capacity = JSON.stringify(body.capacity);
+    }
 
-    const [id] = await db('villas').insert(newVilla).returning('id');
+    const villaId = crypto.randomUUID();
+    newVilla.id = villaId;
+
+    await db('villas').insert(newVilla);
 
     // Fetch the created villa
-    const created = await db('villas').where({ id: id || newVilla.id }).first();
-    
-    // Parse JSON back for response
+    const created = await db('villas').where({ id: villaId }).first();
+
+    // Parse JSON back for response and ensure numbers
     if (typeof created.images === 'string') created.images = JSON.parse(created.images);
     if (typeof created.amenities === 'string') created.amenities = JSON.parse(created.amenities);
     if (typeof created.villa_details === 'string') created.villa_details = JSON.parse(created.villa_details);
+    if (typeof created.capacity === 'string') created.capacity = JSON.parse(created.capacity);
+    if (created.price != null) created.price = Number(created.price);
+    if (typeof created.monthly_prices === 'string') {
+      created.monthly_prices = JSON.parse(created.monthly_prices).map((p: any) => ({
+        ...p,
+        weekday_price: Number(p.weekday_price),
+        friday_price: p.friday_price != null ? Number(p.friday_price) : null,
+        weekend_price: Number(p.weekend_price),
+        sunday_price: p.sunday_price != null ? Number(p.sunday_price) : null,
+      }));
+    }
 
     return NextResponse.json({ villa: created }, { status: 201 });
   } catch (error: any) {

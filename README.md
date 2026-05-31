@@ -1,220 +1,82 @@
-# Rentify - Quản lý Villa & Booking
+# Rentify - Hệ thống Quản lý Villa & Booking (Bản Pure SQL)
 
-Hệ thống quản lý cho thuê villa nhiều chủ (multi-tenant) với Next.js. Hỗ trợ **PostgreSQL**, **MySQL** và **MSSQL (SQL Server)**.
+Hệ thống quản lý cho thuê villa đa chủ (Multi-tenant) mạnh mẽ, linh hoạt, được tối ưu hóa hoàn toàn cho cơ sở dữ liệu MySQL và lưu trữ hình ảnh đám mây Cloudinary.
 
-## Tính năng
+## 🚀 Tính năng nổi bật
 
-- **Đa chủ (Multi-tenant)** — Mỗi chủ sở hữu nhiều villa, có tài khoản riêng biệt
-- **Quản lý Villa** — Thêm, sửa, xoá villa; quản lý thông tin, giá cả, lịch
-- **Đặt phòng (Booking)** — Xem lịch rảnh, đặt phòng, quản lý trạng thái
-- **Người dùng & Phân quyền** — Owner, Admin, Staff với quyền hạn khác nhau
-- **Báo cáo** — Xuất báo cáo doanh thu, thống kê đặt phòng (Word, PDF)
-- **Giao diện responsive** — Hỗ trợ mobile & desktop
+- **Quản lý đa chủ (Multi-tenant)**: Mỗi chủ sở hữu (Owner) quản lý hệ thống villa và khách hàng riêng biệt.
+- **Lịch điều phối thông minh**: Theo dõi trạng thái Nhận/Trả phòng thời gian thực, trực quan hóa lịch đặt.
+- **Giá theo mùa**: Cấu hình giá linh hoạt cho từng tháng, hỗ trợ giá cuối tuần (Thứ 6, Thứ 7, Chủ nhật).
+- **Lưu trữ Cloudinary**: Tự động tối ưu hóa hình ảnh, tải lên nhanh chóng và hiển thị chất lượng cao.
+- **Bộ mẫu xác nhận**: Tự động tạo nội dung xác nhận đặt phòng để gửi cho khách qua Zalo/Messenger.
+- **Báo cáo chuyên nghiệp**: Xuất báo cáo doanh thu và thống kê (đang trong quá trình hoàn thiện các script hỗ trợ).
 
-## Công nghệ sử dụng
+## 🛠 Công nghệ sử dụng
 
-| Frontend | Backend / Database |
-|----------|-------------------|
-| Next.js 16 (App Router) | PostgreSQL / MySQL / MSSQL |
-| TypeScript | Knex.js (query builder) |
-| Tailwind CSS | JWT authentication (jsonwebtoken + bcryptjs) |
-| Mermaid (ER diagram) | Multi-tenant schema |
+- **Frontend**: Next.js 15 (App Router), Tailwind CSS, Lucide Icons.
+- **Backend**: Next.js API Routes, Knex.js (Query Builder).
+- **Database**: MySQL 8.x.
+- **Hình ảnh**: Cloudinary API (Upload & Transform).
+- **Xác thực**: JWT (JSON Web Token), Bcrypt.
 
-## Cấu trúc thư mục
+## 📁 Cấu trúc thư mục đã rút gọn
 
-```
-src/
-├── app/               # Next.js App Router pages
-│   ├── bookings/      # Trang quản lý booking
-│   ├── villas/        # Trang quản lý villa
-│   ├── login/         # Đăng nhập
-│   ├── register/      # Đăng ký tài khoản
-│   ├── settings/      # Cài đặt hệ thống
-│   ├── calendar/      # Xem lịch
-│   └── pricing/       # Quản lý giá
-├── components/        # Shared components
-├── context/           # React context (auth, theme, notification)
-├── lib/               # Utilities & helpers
-│   ├── db.ts          # Knex database client (multi-dialect)
-│   └── auth.ts        # JWT authentication helpers
-├── data/              # Dữ liệu mẫu & seed
-└── types/             # TypeScript types
+```text
+/
+├── database/           # Chứa các file khởi tạo cơ sở dữ liệu
+│   ├── setup.mysql.sql # File thiết lập chính cho MySQL (Khuyên dùng)
+│   └── legacy/         # Các script cũ hoặc cho các DB khác (PostgreSQL, MSSQL)
+├── docs/               # Tài liệu dự án và các mẫu báo cáo (Word)
+├── scripts/            # Các script Python hỗ trợ báo cáo và test API
+├── src/
+│   ├── app/            # Giao diện chính của ứng dụng (Next.js Pages)
+│   ├── api/            # API backend xử lý logic
+│   ├── context/        # Quản lý trạng thái (Auth, Notification)
+│   ├── lib/            # Tiện ích dùng chung (db, utils, auth)
+│   └── types/          # Định nghĩa kiểu dữ liệu TypeScript
+└── public/             # Tài sản tĩnh (logos, icons)
 ```
 
-## Cài đặt
+## ⚙️ Hướng dẫn cài đặt
 
-### Yêu cầu
-
-- Node.js 18+
-- Một trong các database: PostgreSQL 14+, MySQL 8+, hoặc SQL Server 2019+
-- npm
-
-### Các bước
-
+### 1. Cài đặt Dependencies
 ```bash
-# 1. Clone repo
-git clone https://github.com/jymmy779/quanlyvilla.git
-cd rentify
-
-# 2. Cài dependencies
 npm install
-
-# 3. Chọn database và tạo database
-#    PostgreSQL: Tạo database mới (ví dụ: rentify)
-#    MySQL:      CREATE DATABASE rentify CHARACTER SET utf8mb4;
-#    MSSQL:      CREATE DATABASE rentify;
-
-# 4. Chạy migration tương ứng
-#    PostgreSQL: psql -U postgres -d rentify -f pure_sql_setup.sql
-#    MySQL:      mysql -u root -p rentify < setup.mysql.sql
-#    MSSQL:      sqlcmd -S localhost -d rentify -i setup.mssql.sql
-
-# 5. Tạo file .env.local
-cp .env.example .env.local
-
-# 6. Cấu hình .env.local (xem hướng dẫn bên dưới)
-
-# 7. Chạy dev server
-npm run dev
 ```
 
-### Cấu hình database
+### 2. Cấu hình Cơ sở dữ liệu (MySQL)
+- Tạo database mới trong MySQL.
+- Chạy script tại: `database/setup.mysql.sql`.
 
-Mở file `.env.local` và cấu hình theo database bạn chọn:
-
-**PostgreSQL (mặc định):**
-```
-DB_CLIENT=pg
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=postgres
-DB_NAME=rentify
-```
-
-**MySQL:**
-```
+### 3. Cấu hình Biến môi trường (.env.local)
+Tạo file `.env.local` với các thông tin sau:
+```env
+# Database
 DB_CLIENT=mysql
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=root
+DB_PASSWORD=your_password
 DB_NAME=rentify
+
+# JWT
+JWT_SECRET=your_jwt_secret_key
+
+# Cloudinary (Bắt buộc để upload ảnh)
+CLOUDINARY_CLOUD_NAME=your_name
+CLOUDINARY_API_KEY=your_key
+CLOUDINARY_API_SECRET=your_secret
 ```
 
-**MSSQL (SQL Server):**
-```
-DB_CLIENT=mssql
-DB_HOST=localhost
-DB_PORT=1433
-DB_USER=sa
-DB_PASSWORD=sapassword
-DB_NAME=rentify
-```
-
-### Tài khoản mặc định
-
-Sau khi chạy migration (PostgreSQL `pure_sql_setup.sql`), các tài khoản sau được tạo sẵn:
-
-| Email | Password | Vai trò |
-|-------|----------|---------|
-| admin@rentify.com | Admin123! | admin (thuộc tenant mặc định) |
-| owner@rentify.com | Owner123! | owner (chủ villa) |
-| staff@rentify.com | Staff123! | staff (nhân viên) |
-
-> **Lưu ý:** `setup.mysql.sql` và `setup.mssql.sql` chỉ tạo cấu trúc bảng, chưa có seed data. Bạn cần đăng ký tài khoản đầu tiên qua giao diện để tạo tenant mặc định.
-
-## Database
-
-### Sơ đồ ER
-
-![ER Diagram](public/Screenshot%202026-05-27%20230649.png)
-
-Hoặc mở `render-erd.html` trong trình duyệt để xem tương tác (có thanh trượt phóng to và nút tải PNG).
-
-### Entities chính
-
-| Table | Mô tả |
-|-------|-------|
-| `tenants` | Chủ sở hữu (mỗi tenant là một chủ villa) |
-| `profiles` | Hồ sơ người dùng (liên kết với users) |
-| `villas` | Các villa / căn hộ cho thuê |
-| `bookings` | Đặt phòng |
-| `settings` | Cài đặt (key-value theo tenant) |
-
-### Cấu trúc schema
-
-Database sử dụng **Knex.js** làm query builder, hỗ trợ 3 dialect:
-
-- **PostgreSQL** — `pure_sql_setup.sql`
-- **MySQL** — `setup.mysql.sql`
-- **MSSQL** — `setup.mssql.sql`
-
-Tất cả API routes đều dùng Knex query builder nên code hoàn toàn tương thích giữa các database.
-
-### File migration
-
-| File | Mô tả |
-|------|-------|
-| `pure_sql_setup.sql` | Full setup PostgreSQL (tables, triggers, seed data) |
-| `full_database_setup.sql` | Database schema đầy đủ (PostgreSQL) |
-| `supabase_setup.sql` | Schema cho Supabase (PostgreSQL) |
-| `setup.mysql.sql` | Schema cho MySQL |
-| `setup.mssql.sql` | Schema cho MSSQL |
-
-## API Routes
-
-| Method | Path | Mô tả |
-|--------|------|-------|
-| POST | `/api/auth/login` | Đăng nhập |
-| POST | `/api/auth/register` | Đăng ký tài khoản mới |
-| POST | `/api/auth/register-startup` | Đăng ký startup (chủ villa mới) |
-| POST | `/api/auth/approve-startup` | Duyệt tài khoản startup (admin) |
-| POST | `/api/auth/change-password` | Đổi mật khẩu |
-| POST | `/api/auth/reset-password-request` | Yêu cầu đặt lại mật khẩu |
-| GET | `/api/profile` | Lấy thông tin profile |
-| PATCH | `/api/profile` | Cập nhật profile |
-| GET | `/api/admin/users` | Danh sách người dùng (admin) |
-| POST | `/api/admin/create-user` | Tạo người dùng mới (admin) |
-| PATCH | `/api/admin/manage-user` | Cập nhật / vô hiệu hoá người dùng (admin) |
-| POST | `/api/admin/reset-password` | Admin đặt lại mật khẩu cho user |
-| GET | `/api/tenants/[id]` | Lấy thông tin tenant |
-
-## Biên dịch & Triển khai
-
+### 4. Chạy ứng dụng
 ```bash
-# Build production
-npm run build
-
-# Start production server
-npm start
+npm run dev
 ```
 
-## Biến môi trường
+## 📝 Lưu ý quan trọng
+- Hệ thống sử dụng **UUID** được tạo từ code để đảm bảo tính tương thích cao nhất với MySQL.
+- Tất cả các trường tiền tệ (Decimal) được API tự động ép kiểu về Số (Number) để tránh lỗi hiển thị chuỗi trên giao diện.
+- Ngày tháng hiển thị trên UI đã được chuẩn hóa về định dạng `YYYY-MM-DD`.
 
-| Variable | Mô tả |
-|----------|-------|
-| `DB_CLIENT` | Database dialect: `pg`, `mysql`, hoặc `mssql` |
-| `DB_HOST` | Database host |
-| `DB_PORT` | Database port |
-| `DB_USER` | Database username |
-| `DB_PASSWORD` | Database password |
-| `DB_NAME` | Database name |
-| `JWT_SECRET` | Secret key dùng để ký JWT tokens |
-| `NEXT_PUBLIC_APP_URL` | URL của ứng dụng (mặc định: `http://localhost:3000`) |
-
-## Scripts
-
-| Script | Mô tả |
-|--------|-------|
-| `npm run dev` | Dev server |
-| `npm run build` | Build production |
-| `npm run start` | Start production server |
-| `npm run lint` | Kiểm tra lint |
-| `generate_report.py` | Sinh báo cáo Word |
-| `fill_report.py` | Điền dữ liệu vào template report |
-| `read_docx.py` | Đọc và extract nội dung file .docx |
-
-## License
-
-MIT
+## 📄 License
+Dự án được phát triển cho mục đích quản lý nghỉ dưỡng cao cấp.

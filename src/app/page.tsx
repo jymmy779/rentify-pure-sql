@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth, authFetch } from '@/context/AuthContext';
 import { Villa, Booking } from '@/types';
 import { Users, DollarSign, CalendarCheck, TrendingUp, ChevronRight, ImageIcon, BarChart3, Loader2, Wallet } from 'lucide-react';
-import { getOptimizedImageUrl } from '@/lib/utils';
+import { getOptimizedImageUrl, formatDateToYYYYMMDD } from '@/lib/utils';
 import Link from 'next/link';
 
 const DashboardPage = () => {
@@ -61,26 +61,26 @@ const DashboardPage = () => {
   // Tỷ lệ lấp đầy theo THÁNG HIỆN TẠI
   const occupancyRate = useMemo(() => {
     if (villas.length === 0) return 0;
-    
+
     const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
     const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-    
+
     const totalPossibleNights = villas.length * daysInMonth;
     let bookedNights = 0;
 
     allBookings.forEach(booking => {
       const bIn = new Date(booking.check_in);
       const bOut = new Date(booking.check_out);
-      
+
       // Chỉ tính những ngày nằm trong tháng hiện tại
       const monthStart = new Date(currentYear, currentMonth, 1);
       const monthEnd = new Date(currentYear, currentMonth + 1, 1);
-      
+
       const start = new Date(Math.max(monthStart.getTime(), bIn.getTime()));
       const end = new Date(Math.min(monthEnd.getTime(), bOut.getTime()));
-      
+
       if (start < end) {
         const nights = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
         bookedNights += nights;
@@ -148,9 +148,8 @@ const DashboardPage = () => {
             <div className="flex items-center justify-between relative z-10">
               <div className="min-w-0">
                 <p className="text-slate-500 dark:text-slate-400 text-xs font-semibold">{stat.label}</p>
-                <p className={`font-semibold mt-0.5 text-slate-900 dark:text-white ${
-                  stat.value.length > 8 ? 'text-sm md:text-lg' : 'text-base md:text-xl'
-                }`}>{stat.value}</p>
+                <p className={`font-semibold mt-0.5 text-slate-900 dark:text-white ${stat.value.length > 8 ? 'text-sm md:text-lg' : 'text-base md:text-xl'
+                  }`}>{stat.value}</p>
               </div>
               <div className={`${stat.color} p-2 md:p-3 rounded-xl md:rounded-2xl shadow-md dark:shadow-slate-950/45 flex-shrink-0 ml-2`}>
                 <stat.icon size={18} className="text-white md:w-5 md:h-5" />
@@ -244,13 +243,12 @@ const DashboardPage = () => {
                       <p className="font-semibold text-slate-900 dark:text-slate-200 text-sm leading-tight">{booking.customer_name}</p>
                     </td>
                     <td className="py-4 text-slate-600 dark:text-slate-400 font-medium text-sm">{villa?.name}</td>
-                    <td className="py-4 text-slate-500 dark:text-slate-450 font-medium text-[10px] md:text-xs">{booking.check_in} → {booking.check_out}</td>
+                    <td className="py-4 text-slate-500 dark:text-slate-450 font-medium text-[10px] md:text-xs">{formatDateToYYYYMMDD(booking.check_in)} → {formatDateToYYYYMMDD(booking.check_out)}</td>
                     <td className="py-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-                        booking.status === 'deposited' 
-                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/40' 
+                      <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${booking.status === 'deposited'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/40'
                           : 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/40'
-                      }`}>
+                        }`}>
                         {booking.status === 'deposited' ? 'Đã cọc' : 'Đang ở'}
                       </span>
                     </td>

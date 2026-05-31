@@ -5,6 +5,7 @@ import { Villa, Booking } from '@/types';
 import { ChevronLeft, ChevronRight, Plus, Wrench, LogOut, LogIn, Loader2 } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth, authFetch } from '@/context/AuthContext';
+import { formatDateToYYYYMMDD } from '@/lib/utils';
 
 const CalendarPageContent = () => {
   const router = useRouter();
@@ -80,7 +81,7 @@ const CalendarPageContent = () => {
       if (!res.ok) throw new Error('Fetch bookings failed');
       const { bookings } = await res.json();
 
-      const filtered = bookings.filter((b: any) => 
+      const filtered = bookings.filter((b: any) =>
         b.status !== 'cancelled' && b.status !== 'deleted' &&
         b.check_in <= lastDay && b.check_out >= firstDay
       );
@@ -135,9 +136,13 @@ const CalendarPageContent = () => {
   const getDailyBookings = (date: Date) => {
     const dateStr = formatDateLocal(date);
     return {
-      checkingIn: bookings.find(b => b.check_in === dateStr),
-      checkingOut: bookings.find(b => b.check_out === dateStr),
-      staying: bookings.find(b => dateStr > b.check_in && dateStr < b.check_out)
+      checkingIn: bookings.find(b => formatDateToYYYYMMDD(b.check_in) === dateStr),
+      checkingOut: bookings.find(b => formatDateToYYYYMMDD(b.check_out) === dateStr),
+      staying: bookings.find(b => {
+        const checkInDate = formatDateToYYYYMMDD(b.check_in);
+        const checkOutDate = formatDateToYYYYMMDD(b.check_out);
+        return dateStr > checkInDate && dateStr < checkOutDate;
+      })
     };
   };
 
@@ -182,10 +187,10 @@ const CalendarPageContent = () => {
               disabled={isMaintenance}
               onClick={() => handleVillaChange(villa.id)}
               className={`flex-shrink-0 px-4 md:px-6 py-2.5 md:py-3 rounded-t-xl md:rounded-t-2xl font-semibold text-sm transition-all border-b-2 md:border-b-4 flex items-center gap-2 ${isSelected
-                  ? 'border-orange-500 text-slate-900 dark:text-orange-400 bg-orange-50/20 dark:bg-orange-950/20'
-                  : isMaintenance
-                    ? 'border-transparent text-slate-300 dark:text-slate-700 cursor-not-allowed opacity-50 grayscale'
-                    : 'border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
+                ? 'border-orange-500 text-slate-900 dark:text-orange-400 bg-orange-50/20 dark:bg-orange-950/20'
+                : isMaintenance
+                  ? 'border-transparent text-slate-300 dark:text-slate-700 cursor-not-allowed opacity-50 grayscale'
+                  : 'border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
                 }`}
             >
               {isMaintenance && <Wrench size={14} />}

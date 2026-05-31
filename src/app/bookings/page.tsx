@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Booking, Villa } from '@/types';
 import { Search, Filter, Calendar, Loader2, ArrowLeft } from 'lucide-react';
 import { useNotification } from '@/context/NotificationContext';
+import { getOptimizedImageUrl, formatDateToYYYYMMDD } from '@/lib/utils';
 import { useAuth, authFetch } from '@/context/AuthContext';
 
 const BookingsListPageContent = () => {
@@ -104,7 +105,7 @@ const BookingsListPageContent = () => {
     const normalizedSearch = removeAccents(searchTerm.toLowerCase());
     const normalizedName = removeAccents(b.customer_name.toLowerCase());
     const matchesSearch = normalizedName.includes(normalizedSearch) ||
-                          b.customer_phone.includes(searchTerm);
+      b.customer_phone.includes(searchTerm);
     const matchesStatus = statusFilter === 'all' || b.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -204,9 +205,9 @@ const BookingsListPageContent = () => {
                       </td>
                       <td className="py-3 md:py-4">
                         <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium text-xs">
-                          <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 dark:text-slate-300">{booking.check_in}</span>
+                          <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 dark:text-slate-300">{formatDateToYYYYMMDD(booking.check_in)}</span>
                           <span className="text-slate-200 dark:text-slate-700">→</span>
-                          <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 dark:text-slate-300">{booking.check_out}</span>
+                          <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 dark:text-slate-300">{formatDateToYYYYMMDD(booking.check_out)}</span>
                         </div>
                       </td>
                       <td className="py-3 md:py-4">
@@ -230,7 +231,7 @@ const BookingsListPageContent = () => {
         ) : (
           <div className="py-16 md:py-24 flex flex-col items-center justify-center space-y-3 text-center">
             <div className="w-14 h-14 md:w-20 md:h-20 bg-slate-50 dark:bg-slate-800 rounded-2xl md:rounded-3xl flex items-center justify-center text-slate-200 dark:text-slate-700">
-               <Calendar size={32} className="md:w-10 md:h-10" />
+              <Calendar size={32} className="md:w-10 md:h-10" />
             </div>
             <div className="space-y-1 px-4">
               <p className="text-slate-900 dark:text-white font-semibold text-base md:text-lg">Không tìm thấy đơn đặt nào</p>

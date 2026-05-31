@@ -56,13 +56,13 @@ const PricingPageContent = () => {
     if (!profile?.tenant_id) return;
     try {
       setLoading(true);
-      
+
       const res = await promiseTimeout(
         authFetch('/api/villas', { signal }),
         10000,
         'Lấy danh sách Villa quá hạn (10s). Vui lòng tải lại trang!'
       );
-      
+
       if (res.status === 401) {
         if (profile) {
           console.warn('[PricingPage] ⚠️ Session hết hạn hoặc không tồn tại, tiến hành đăng xuất...');
@@ -74,7 +74,7 @@ const PricingPageContent = () => {
 
       if (!res.ok) throw new Error('Fetch failed');
       const { villas: data } = await res.json();
-      
+
       if (data && data.length > 0) {
         setVillas(data);
         // Ưu tiên villa từ URL param (khi navigate từ trang villa detail), không thì chọn villa đầu tiên
@@ -108,18 +108,18 @@ const PricingPageContent = () => {
 
   const handlePriceChange = (month: number, type: 'weekday' | 'friday' | 'weekend' | 'sunday', inputVal: string, inputElement: HTMLInputElement) => {
     const key = `${month}-${type}`;
-    
+
     // Đếm số chữ số trước con trỏ để giữ vị trí
     const cursorPosition = inputElement.selectionStart || 0;
     const digitsBeforeCursor = inputVal.substring(0, cursorPosition).replace(/\D/g, '').length;
 
     // Loại bỏ tất cả ký tự phi số trừ khi ô trống
     let digits = inputVal.replace(/\D/g, '');
-    
+
     // Nếu người dùng xóa hết (ô trống), cho phép ô trống hoàn toàn
     if (digits === '') {
       setEditingValue({ key, val: '' });
-      
+
       const newPrices = [...monthlyPrices];
       const index = newPrices.findIndex(p => p.month === month && p.year === selectedYear);
       if (index >= 0) {
@@ -150,18 +150,18 @@ const PricingPageContent = () => {
     setEditingValue({ key, val: formattedVal });
 
     const amount = Number(digits.replace(/^0+/, '')) || 0;
-    
+
     const newPrices = [...monthlyPrices];
     const index = newPrices.findIndex(p => p.month === month && p.year === selectedYear);
-    
+
     if (index >= 0) {
       if (type === 'weekday') newPrices[index].weekday_price = amount;
       else if (type === 'friday') newPrices[index].friday_price = amount;
       else if (type === 'weekend') newPrices[index].weekend_price = amount;
       else if (type === 'sunday') newPrices[index].sunday_price = amount;
     } else {
-      const newItem: any = { 
-        month, 
+      const newItem: any = {
+        month,
         year: selectedYear,
         weekday_price: type === 'weekday' ? amount : 5000000,
         friday_price: type === 'friday' ? amount : 5000000,
@@ -193,7 +193,7 @@ const PricingPageContent = () => {
     console.log('[PricingPage] 🚀 Bắt đầu gọi handleSave...');
     try {
       setSaving(true);
-      
+
       // Enforce a 10-second timeout on the update request
       const res = await promiseTimeout(
         authFetch(`/api/villas/${selectedVillaId}`, {
@@ -213,7 +213,7 @@ const PricingPageContent = () => {
       if (!res.ok) {
         throw new Error('Lỗi cập nhật bảng giá');
       }
-      
+
       setVillas(villas.map(v => v.id === selectedVillaId ? { ...v, monthly_prices: monthlyPrices } : v));
       showToast(`Đã cập nhật thành công bảng giá năm ${selectedYear}!`);
       console.log('[PricingPage] 🎉 Đã cập nhật thành công bảng giá!');
@@ -284,11 +284,10 @@ const PricingPageContent = () => {
             <button
               key={villa.id}
               onClick={() => setSelectedVillaId(villa.id)}
-              className={`shrink-0 px-4 py-2 rounded-t-xl font-semibold text-sm transition-all border-b-2 ${
-                selectedVillaId === villa.id
+              className={`shrink-0 px-4 py-2 rounded-t-xl font-semibold text-sm transition-all border-b-2 ${selectedVillaId === villa.id
                   ? 'border-orange-500 bg-orange-50/30 dark:bg-orange-950/20 text-orange-600 dark:text-orange-400'
                   : 'border-transparent text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-350'
-              }`}
+                }`}
             >
               {villa.name}
             </button>
@@ -332,14 +331,14 @@ const PricingPageContent = () => {
                   const displayWeekday = seasonal ? seasonal.weekday_price.toLocaleString('vi-VN') : (isPast ? '' : '5.000.000');
                   const displayFriday = seasonal
                     ? (seasonal.friday_price !== undefined && seasonal.friday_price !== null
-                        ? seasonal.friday_price.toLocaleString('vi-VN')
-                        : seasonal.weekday_price.toLocaleString('vi-VN'))
+                      ? seasonal.friday_price.toLocaleString('vi-VN')
+                      : seasonal.weekday_price.toLocaleString('vi-VN'))
                     : (isPast ? '' : '5.000.000');
                   const displayWeekend = seasonal ? seasonal.weekend_price.toLocaleString('vi-VN') : (isPast ? '' : '7.000.000');
                   const displaySunday = seasonal
                     ? (seasonal.sunday_price !== undefined && seasonal.sunday_price !== null
-                        ? seasonal.sunday_price.toLocaleString('vi-VN')
-                        : seasonal.weekday_price.toLocaleString('vi-VN'))
+                      ? seasonal.sunday_price.toLocaleString('vi-VN')
+                      : seasonal.weekday_price.toLocaleString('vi-VN'))
                     : (isPast ? '' : '5.000.000');
 
                   return (
@@ -350,7 +349,7 @@ const PricingPageContent = () => {
                       </td>
                       <td className="py-4 hidden lg:table-cell">
                         {isPeak ? (
-                          <span className="bg-red-50 dark:bg-red-950/30 text-red-600 dark:text-red-400 px-2 py-0.5 rounded text-xs font-semibold border border-red-100 dark:border-red-900/40">🔥 Cao điểm</span>
+                          <span className="bg-red-50 text-nowrap dark:bg-red-950/30 text-red-600 dark:text-red-400 px-2 py-0.5 rounded text-xs font-semibold border border-red-100 dark:border-red-900/40">🔥 Cao điểm</span>
                         ) : (
                           <span className="bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 px-2 py-0.5 rounded text-xs font-semibold border border-slate-100 dark:border-slate-800">Thường</span>
                         )}
@@ -430,14 +429,14 @@ const PricingPageContent = () => {
               const displayWeekday = seasonal ? seasonal.weekday_price.toLocaleString('vi-VN') : (isPast ? '' : '5.000.000');
               const displayFriday = seasonal
                 ? (seasonal.friday_price !== undefined && seasonal.friday_price !== null
-                    ? seasonal.friday_price.toLocaleString('vi-VN')
-                    : seasonal.weekday_price.toLocaleString('vi-VN'))
+                  ? seasonal.friday_price.toLocaleString('vi-VN')
+                  : seasonal.weekday_price.toLocaleString('vi-VN'))
                 : (isPast ? '' : '5.000.000');
               const displayWeekend = seasonal ? seasonal.weekend_price.toLocaleString('vi-VN') : (isPast ? '' : '7.000.000');
               const displaySunday = seasonal
                 ? (seasonal.sunday_price !== undefined && seasonal.sunday_price !== null
-                    ? seasonal.sunday_price.toLocaleString('vi-VN')
-                    : seasonal.weekday_price.toLocaleString('vi-VN'))
+                  ? seasonal.sunday_price.toLocaleString('vi-VN')
+                  : seasonal.weekday_price.toLocaleString('vi-VN'))
                 : (isPast ? '' : '5.000.000');
 
               return (

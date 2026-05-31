@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (auth.role !== 'admin' && auth.role !== 'owner') {
+    if (auth.role !== 'admin' && auth.role !== 'owner' && auth.role !== 'pending_owner') {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
       delete updateData.id;
       delete updateData.tenant_id;
       await db('monthly_prices').where({ id: existing.id }).update(updateData);
-      
+
       const updated = await db('monthly_prices').where({ id: existing.id }).first();
       return NextResponse.json({ price: updated });
     } else {

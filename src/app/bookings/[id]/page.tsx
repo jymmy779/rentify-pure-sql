@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useNotification } from '@/context/NotificationContext';
 import { useAuth, authFetch } from '@/context/AuthContext';
+import { formatDateToYYYYMMDD } from '@/lib/utils';
 
 const BookingDetailPage = () => {
   const { id } = useParams();
@@ -76,10 +77,10 @@ const BookingDetailPage = () => {
       const res = await authFetch(`/api/bookings?villa_id=${villa.id}`);
       if (res.ok) {
         const { bookings } = await res.json();
-        const conflict = bookings.find((b: any) => 
-          b.id !== id && 
-          b.status !== 'cancelled' && 
-          b.check_in < checkOut && 
+        const conflict = bookings.find((b: any) =>
+          b.id !== id &&
+          b.status !== 'cancelled' &&
+          b.check_in < checkOut &&
           b.check_out > checkIn
         );
 
@@ -224,7 +225,7 @@ const BookingDetailPage = () => {
 
   const handleOpenTemplate = async () => {
     if (!booking || !villa) return;
-    
+
     let template = rawTemplate;
     if (!template) {
       const fetched = await fetchTemplate();
@@ -448,7 +449,7 @@ const BookingDetailPage = () => {
                   )}
                   {booking.status !== 'completed' && booking.status !== 'cancelled' && (
                     <button
-                      onClick={() => { 
+                      onClick={() => {
                         showConfirm({
                           title: 'Hủy đơn đặt?',
                           message: 'Bạn có chắc chắn muốn HỦY đơn đặt này không? Hành động này không thể hoàn tác.',
@@ -505,14 +506,14 @@ const BookingDetailPage = () => {
                     <p className="text-sm font-medium text-slate-400 dark:text-slate-500 mb-0.5">Thời gian nghỉ</p>
                     {isEditing ? (
                       <div className="grid grid-cols-2 gap-2">
-                        <input type="date" className="bg-slate-50 dark:bg-slate-950 dark:text-slate-100 p-2 rounded-lg text-sm font-medium outline-none border border-slate-100 dark:border-slate-800 focus:ring-2 focus:ring-indigo-400/30" value={editForm.check_in} onChange={e => setEditForm({ ...editForm, check_in: e.target.value })} />
-                        <input type="date" className="bg-slate-50 dark:bg-slate-950 dark:text-slate-100 p-2 rounded-lg text-sm font-medium outline-none border border-slate-100 dark:border-slate-800 focus:ring-2 focus:ring-indigo-400/30" value={editForm.check_out} onChange={e => setEditForm({ ...editForm, check_out: e.target.value })} />
+                        <input type="date" className="bg-slate-50 dark:bg-slate-950 dark:text-slate-100 p-2 rounded-lg text-sm font-medium outline-none border border-slate-100 dark:border-slate-800 focus:ring-2 focus:ring-indigo-400/30" value={formatDateToYYYYMMDD(editForm.check_in || '')} onChange={e => setEditForm({ ...editForm, check_in: e.target.value })} />
+                        <input type="date" className="bg-slate-50 dark:bg-slate-950 dark:text-slate-100 p-2 rounded-lg text-sm font-medium outline-none border border-slate-100 dark:border-slate-800 focus:ring-2 focus:ring-indigo-400/30" value={formatDateToYYYYMMDD(editForm.check_out || '')} onChange={e => setEditForm({ ...editForm, check_out: e.target.value })} />
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold mt-1">
-                        <span className="bg-slate-900 dark:bg-slate-700 text-white px-2 py-1 rounded-lg text-xs">{booking.check_in}</span>
+                        <span className="bg-slate-900 dark:bg-slate-700 text-white px-2 py-1 rounded-lg text-xs">{formatDateToYYYYMMDD(booking.check_in)}</span>
                         <ChevronRight size={14} className="text-slate-300 dark:text-slate-600" />
-                        <span className="bg-slate-900 dark:bg-slate-700 text-white px-2 py-1 rounded-lg text-xs">{booking.check_out}</span>
+                        <span className="bg-slate-900 dark:bg-slate-700 text-white px-2 py-1 rounded-lg text-xs">{formatDateToYYYYMMDD(booking.check_out)}</span>
                       </div>
                     )}
                   </div>
@@ -582,8 +583,8 @@ const BookingDetailPage = () => {
                 <span className="text-sm flex items-center gap-1">
                   Tổng cộng
                   {isEditing && (
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={() => setIsManualTotal(!isManualTotal)}
                       className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${isManualTotal ? 'text-orange-500' : 'text-slate-400 dark:text-slate-500'}`}
                       title={isManualTotal ? "Đang khóa giá thủ công (Zalo Flow). Click để tự động tính lại theo hệ thống." : "Hệ thống tự động tính. Click để khóa giá."}
@@ -594,16 +595,15 @@ const BookingDetailPage = () => {
                 </span>
                 {isEditing ? (
                   <div className="relative flex items-center">
-                    <input 
-                      ref={totalAmountRef} 
-                      type="text" 
-                      className={`w-24 md:w-32 p-2 pr-6 rounded-xl text-right font-semibold text-sm outline-none transition-all ${
-                        isManualTotal 
-                          ? 'bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-700 text-orange-700 dark:text-orange-400' 
-                          : 'bg-slate-50 dark:bg-slate-950 dark:text-slate-100 border border-slate-200 dark:border-slate-800 text-slate-900 focus:ring-2 focus:ring-indigo-400/30'
-                      }`} 
-                      value={formatMoney(editForm.total_amount || 0)} 
-                      onChange={e => handleMoneyChange('total_amount', e)} 
+                    <input
+                      ref={totalAmountRef}
+                      type="text"
+                      className={`w-24 md:w-32 p-2 pr-6 rounded-xl text-right font-semibold text-sm outline-none transition-all ${isManualTotal
+                        ? 'bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-700 text-orange-700 dark:text-orange-400'
+                        : 'bg-slate-50 dark:bg-slate-950 dark:text-slate-100 border border-slate-200 dark:border-slate-800 text-slate-900 focus:ring-2 focus:ring-indigo-400/30'
+                        }`}
+                      value={formatMoney(editForm.total_amount || 0)}
+                      onChange={e => handleMoneyChange('total_amount', e)}
                     />
                     {isManualTotal && (
                       <span className="absolute right-2 text-xs" title="Đã khóa giá tự động">🔒</span>
@@ -650,7 +650,7 @@ const BookingDetailPage = () => {
                 <X size={20} />
               </button>
             </div>
-            
+
             <div className="p-6">
               <textarea
                 value={templateText}
@@ -660,20 +660,19 @@ const BookingDetailPage = () => {
             </div>
 
             <div className="p-6 border-t border-slate-50 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-800/20 flex items-center justify-end gap-3">
-              <button 
+              <button
                 onClick={() => setShowTemplateModal(false)}
                 className="px-5 py-2.5 rounded-xl font-bold text-sm text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 transition-all cursor-pointer"
               >
                 Đóng
               </button>
-              <button 
+              <button
                 onClick={handleCopyFinal}
                 disabled={copied}
-                className={`flex items-center gap-2 px-8 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg dark:shadow-slate-950/30 active:scale-95 cursor-pointer ${
-                  copied 
-                    ? 'bg-emerald-500 text-white' 
-                    : 'bg-slate-900 dark:bg-slate-800 text-white hover:bg-indigo-600 dark:hover:bg-indigo-600'
-                }`}
+                className={`flex items-center gap-2 px-8 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg dark:shadow-slate-950/30 active:scale-95 cursor-pointer ${copied
+                  ? 'bg-emerald-500 text-white'
+                  : 'bg-slate-900 dark:bg-slate-800 text-white hover:bg-indigo-600 dark:hover:bg-indigo-600'
+                  }`}
               >
                 {copied ? <Check size={18} /> : <Copy size={18} />}
                 {copied ? 'Đã sao chép!' : 'Chép nội dung'}
