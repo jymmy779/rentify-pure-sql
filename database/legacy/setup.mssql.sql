@@ -66,9 +66,22 @@ BEGIN
     CREATE TABLE villas (
         id NVARCHAR(36) PRIMARY KEY DEFAULT NEWID(),
         name NVARCHAR(255) NOT NULL,
-        location NVARCHAR(MAX),
+        address NVARCHAR(MAX),
+        description NVARCHAR(MAX),
+        status NVARCHAR(50) NOT NULL DEFAULT 'active'
+            CHECK (status IN ('active', 'maintenance', 'inactive')),
+        price DECIMAL(15,2) DEFAULT 0,
+        bedrooms INT DEFAULT 0,
+        bathrooms INT DEFAULT 0,
+        capacity NVARCHAR(MAX),    -- Lưu JSON string
+        amenities NVARCHAR(MAX),   -- Lưu JSON string
+        villa_details NVARCHAR(MAX), -- Lưu JSON string
+        images NVARCHAR(MAX),      -- Lưu JSON string
+        map_link NVARCHAR(MAX),
+        monthly_prices NVARCHAR(MAX), -- Lưu JSON string
         tenant_id NVARCHAR(36),
         created_at DATETIME2 DEFAULT GETUTCDATE(),
+        updated_at DATETIME2 DEFAULT GETUTCDATE(),
         FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
     );
 END
@@ -81,8 +94,18 @@ BEGIN
         id NVARCHAR(36) PRIMARY KEY DEFAULT NEWID(),
         villa_id NVARCHAR(36) NOT NULL,
         tenant_id NVARCHAR(36),
-        start_date DATETIME2 NOT NULL,
-        end_date DATETIME2 NOT NULL,
+        customer_name NVARCHAR(255) NOT NULL,
+        customer_phone NVARCHAR(50),
+        check_in DATETIME2 NOT NULL,
+        check_out DATETIME2 NOT NULL,
+        adults INT DEFAULT 1,
+        children INT DEFAULT 0,
+        total_amount DECIMAL(15,2) DEFAULT 0,
+        deposit_amount DECIMAL(15,2) DEFAULT 0,
+        status NVARCHAR(50) DEFAULT 'pending'
+            CHECK (status IN ('pending', 'deposited', 'confirmed', 'cancelled', 'completed')),
+        notes NVARCHAR(MAX),
+        additional_services NVARCHAR(MAX), -- Lưu JSON string
         created_at DATETIME2 DEFAULT GETUTCDATE(),
         FOREIGN KEY (villa_id) REFERENCES villas(id) ON DELETE CASCADE,
         FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
@@ -90,14 +113,17 @@ BEGIN
 END
 GO
 
--- Settings table (composite key: key + tenant_id)
+-- Settings table
 IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='settings' AND xtype='U')
 BEGIN
     CREATE TABLE settings (
+        id NVARCHAR(36) PRIMARY KEY DEFAULT NEWID(),
         [key] NVARCHAR(255) NOT NULL,
         value NVARCHAR(MAX),
         tenant_id NVARCHAR(36) NOT NULL,
-        PRIMARY KEY ([key], tenant_id),
+        created_at DATETIME2 DEFAULT GETUTCDATE(),
+        updated_at DATETIME2 DEFAULT GETUTCDATE(),
+        CONSTRAINT idx_settings_key_tenant UNIQUE ([key], tenant_id),
         FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
     );
 END
